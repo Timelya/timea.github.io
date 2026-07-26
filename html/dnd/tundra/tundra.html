@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bazár</title>
+
+<style>
+  *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    scroll-behavior:smooth;
+  }
+ 
+  html{
+    /* fluid alapméret: kis mobilon kisebb, nagy monitoron nagyobb betű */
+    font-size:clamp(15px, 1.4vw, 18px);
+  }
+ 
+  body{
+    font-family:Georgia, serif;
+    background:
+      linear-gradient(rgba(210,230,240,.85), rgba(170,200,220,.85)),
+      url("images/desert-bg.jpg");
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    color:#1f3140;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+ 
+  /* háttér-attachment:fixed sok mobil böngészőn akadozik/villog -> ott inkább scroll */
+  @media (max-width:900px){
+    body{
+      background-attachment:scroll;
+    }
+  }
+ 
+  img{
+    max-width:100%;
+    height:auto;
+    display:block;
+  }
+ 
+  /* ===== Tartalom ===== */
+ 
+  main{
+    width:100%;
+    max-width:1400px;
+    margin:0 auto;
+    padding:clamp(16px, 4vw, 50px);
+  }
+ 
+  h1{
+    text-align:center;
+    font-size:clamp(28px, 6vw, 48px);
+    color:#2c5470;
+    margin-bottom:clamp(24px, 5vw, 50px);
+    text-shadow:2px 2px 5px rgba(255,255,255,.6);
+  }
+ 
+  section{
+    margin-bottom:clamp(30px, 6vw, 80px);
+    background:rgba(235,245,250,.85);
+    padding:clamp(16px, 4vw, 30px);
+    border-radius:18px;
+    border:3px solid #7fa8c2;
+    box-shadow:0 10px 25px rgba(20,50,70,.25);
+  }
+ 
+  h2{
+    margin-bottom:20px;
+    color:#33627e;
+    border-bottom:3px solid #a9cbdc;
+    padding-bottom:10px;
+    font-size:clamp(20px, 3.5vw, 26px);
+  }
+ 
+  /* ===== Galéria ===== */
+ 
+  .gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap:clamp(20px, 4vw, 40px);
+  }
+ 
+  .item{
+    background:rgba(240,248,252,.88);
+    border:3px solid #8fb4cc;
+    border-radius:16px;
+    padding:clamp(14px, 3vw, 25px);
+    box-shadow:0 8px 20px rgba(20,50,70,.25);
+    display:flex;
+    flex-direction:column;
+    min-width:0; /* hogy a grid cellák ne feszítsék szét a rácsot */
+  }
+ 
+  .item h2{
+    margin-bottom:16px;
+  }
+ 
+  .item img{
+    width:100%;
+    max-width:100%;
+    height:auto;
+    aspect-ratio:4/3;
+    object-fit:cover;
+    margin:0 auto;
+    border-radius:12px;
+    border:4px solid #8fb4cc;
+    box-shadow:0 6px 18px rgba(15,40,60,.4);
+    transition:.3s;
+    cursor:pointer;
+  }
+ 
+  /* ha egy kártyában két kép van (pl. Kovács és fia), rakjuk egymás mellé nagy képernyőn */
+  .item .img-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+ 
+  .item .img-row a{
+    flex:1 1 200px;
+  }
+ 
+  .item img:hover{
+    transform:scale(1.02);
+    border-color:#dff4ff;
+  }
+ 
+  .description{
+    margin-top:16px;
+    font-size:1rem;
+    line-height:1.7;
+    color:#2b4a5e;
+  }
+ 
+  /* ===== Pénzváltó tábla ===== */
+ 
+  .coin-table{
+    margin:0 auto clamp(24px, 5vw, 40px);
+    max-width:900px;
+    background:rgba(235,245,250,.9);
+    padding:clamp(16px, 4vw, 30px);
+    border:4px solid #7fa8c2;
+    border-radius:15px;
+    box-shadow:0 8px 20px rgba(20,50,70,.3);
+  }
+ 
+  .coin-table h2{
+    text-align:center;
+    color:#2c5470;
+    margin-bottom:20px;
+    font-size:clamp(22px, 4vw, 30px);
+    border-bottom:none;
+  }
+ 
+  .coin-table-scroll{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+ 
+  .coin-table table{
+    width:100%;
+    min-width:420px; /* mobilon vízszintesen görgethető, nem tördelődik szét */
+    border-collapse:collapse;
+  }
+ 
+  .coin-table th{
+    background:#2c5470;
+    color:#eaf6fb;
+    padding:clamp(8px, 2vw, 15px);
+    font-size:clamp(14px, 2vw, 18px);
+    border:2px solid #7fa8c2;
+  }
+ 
+  .coin-table td{
+    padding:clamp(8px, 2vw, 14px);
+    text-align:center;
+    border:2px solid #a9cbdc;
+    color:#233f52;
+    font-size:clamp(13px, 2vw, 17px);
+  }
+ 
+  .coin-table tr:nth-child(even){
+    background:rgba(150,190,215,.25);
+  }
+ 
+  .coin-table tr:hover{
+    background:rgba(120,190,225,.3);
+    transition:.3s;
+  }
+ 
+  /* ===== Gyors pénzváltó kalkulátor ===== */
+ 
+  .converter{
+    max-width:700px;
+    margin:clamp(24px, 5vw, 40px) auto 0;
+    padding:clamp(18px, 4vw, 30px);
+    background:rgba(235,245,250,.9);
+    border:4px solid #7fa8c2;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 8px 20px rgba(20,50,70,.3);
+  }
+ 
+  .converter h2{
+    color:#2c5470;
+    margin-bottom:20px;
+    border-bottom:none;
+    text-align:center;
+  }
+ 
+  .converter-row{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+ 
+  .converter label{
+    color:#233f52;
+    font-size:1rem;
+  }
+ 
+  .converter select,
+  .converter input{
+    padding:10px;
+    border:2px solid #7fa8c2;
+    border-radius:8px;
+    background:#eef8fc;
+    font-size:1rem;
+    max-width:100%;
+  }
+ 
+  .converter input{
+    width:110px;
+  }
+ 
+  .converter button{
+    padding:12px 25px;
+    background:#2c5470;
+    color:#eaf6fb;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:1.05rem;
+    transition:.25s;
+  }
+ 
+  .converter button:hover{
+    background:#3a6c8c;
+  }
+ 
+  .converter button:focus-visible,
+  .converter select:focus-visible,
+  .converter input:focus-visible{
+    outline:3px solid #bfe8ff;
+    outline-offset:2px;
+  }
+ 
+  #result{
+    margin-top:20px;
+    padding:15px;
+    background:#cfe9f5;
+    border-radius:10px;
+    font-size:clamp(16px, 3vw, 20px);
+    color:#233f52;
+    word-wrap:break-word;
+  }
+ 
+  /* ===== Mobil finomhangolás ===== */
+ 
+  @media (max-width:600px){
+    .gallery{
+      grid-template-columns:1fr;
+    }
+ 
+    .converter-row{
+      flex-direction:column;
+      align-items:stretch;
+    }
+ 
+    .converter input,
+    .converter select{
+      width:100%;
+    }
+  }
+</style>
+
+</head>
+<body>
+<main>
+  <h1>Bazár</h1>
+
+  <section class="coin-table">
+    <h2>Gyors pénzváltó tábla</h2>
+
+    <div class="coin-table-scroll">
+      <table>
+        <tr>
+          <th>Váltás</th>
+          <th>Ebből</th>
+          <th>Mire váltod</th>
+        </tr>
+        <tr>
+          <td>Réz → Ezüst</td>
+          <td>10 cp</td>
+          <td>1 sp</td>
+        </tr>
+        <tr>
+          <td>Ezüst → Arany</td>
+          <td>10 sp</td>
+          <td>1 gp</td>
+        </tr>
+        <tr>
+          <td>Arany → Platina</td>
+          <td>10 gp</td>
+          <td>1 pp</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="converter">
+      <h2>Gyors pénzváltó</h2>
+
+      <div class="converter-row">
+        <label for="from">Miből:</label>
+        <select id="from">
+          <option value="cp">Réz (cp)</option>
+          <option value="sp">Ezüst (sp)</option>
+          <option value="gp">Arany (gp)</option>
+          <option value="pp">Platina (pp)</option>
+        </select>
+        <input id="amount" type="number" value="10" min="1">
+      </div>
+
+      <div class="converter-row">
+        <label for="to">Mire:</label>
+        <select id="to">
+          <option value="cp">Réz (cp)</option>
+          <option value="sp">Ezüst (sp)</option>
+          <option value="gp">Arany (gp)</option>
+          <option value="pp">Platina (pp)</option>
+        </select>
+      </div>
+
+      <button onclick="convertMoney()">Váltás</button>
+
+      <div id="result">Ennyit ér: -</div>
+    </div>
+  </section>
+
+  <section id="varos">
+    <div class="gallery">
+
+      <div class="item">
+        <h2>Ételek és Italok</h2>
+        <a href="images/tundra/1.png" target="_blank">
+          <img src="images/tundra/1.png" alt="Ételek" loading="lazy">
+        </a>
+      </div>
+
+      <div class="item">
+        <h2>Fegyverkovács</h2>
+        <a href="images/tundra/2.png" target="_blank">
+          <img src="images/tundra/2.png" alt="Fegyverkovács" loading="lazy">
+        </a>
+      </div>
+
+      <div class="item">
+        <h2>Páncélműhely</h2>
+        <div class="img-row">
+          <a href="images/tundra/3.png" target="_blank">
+            <img src="images/tundra/3.png" alt="Kovács és fia" loading="lazy">
+          </a>
+        </div>
+      </div>
+
+      <div class="item">
+        <h2>Alkimista Füvesasszony</h2>
+        <a href="images/tundra/4.png" target="_blank">
+          <img src="images/tundra/4.png" alt="Alkimista Füvesasszony" loading="lazy">
+        </a>
+      </div>
+
+      <div class="item">
+        <h2>Kalandor felszerelés</h2>
+        <a href="images/tundra/5.png" target="_blank">
+          <img src="images/tundra/5.png" alt="Kalandor felszerelés" loading="lazy">
+        </a>
+      </div>
+
+      <div class="item">
+        <h2>Állatkereskedő</h2>
+        <a href="images/tundra/6.png" target="_blank">
+          <img src="images/tundra/6.png" alt="Állatkereskedő" loading="lazy">
+        </a>
+      </div>
+
+      <div class="item">
+        <h2>Varázstekercs</h2>
+        <a href="images/tundra/7.png" target="_blank">
+          <img src="images/tundra/7.png" alt="Varázstekercs" loading="lazy">
+        </a>
+      </div>
+
+      <div class="item">
+        <h2>Mágikus tárgyak</h2>
+        <a href="images/tundra/8.png" target="_blank">
+          <img src="images/tundra/8.png" alt="Mágikus tárgyak" loading="lazy">
+        </a>
+      </div>
+
+      <div class="item">
+        <h2>Elf bazár</h2>
+        <a href="images/tundra/9.png" target="_blank">
+          <img src="images/tundra/9.png" alt="Elf bazár" loading="lazy">
+        </a>
+      </div>
+
+      <div class="item">
+        <h2>Ork bazár</h2>
+        <a href="images/tundra/10.png" target="_blank">
+          <img src="images/tundra/10.png" alt="Ork bazár" loading="lazy">
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<script>
+function convertMoney(){
+  const values = { cp:1, sp:10, gp:100, pp:1000 };
+
+  const amount = Number(document.getElementById("amount").value);
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+
+  if (!amount || amount < 0) {
+    document.getElementById("result").innerHTML = "Adj meg egy érvényes összeget!";
+    return;
+  }
+
+  const result = (amount * values[from]) / values[to];
+
+  document.getElementById("result").innerHTML =
+    amount + " " + from.toUpperCase() +
+    " = <b>" + (Math.round(result * 100) / 100) + " " + to.toUpperCase() + "</b>";
+}
+</script>
+
+</body>
+</html>
